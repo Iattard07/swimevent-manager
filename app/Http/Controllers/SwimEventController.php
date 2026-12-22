@@ -21,9 +21,24 @@ class SwimEventController extends Controller
         return view('welcome', compact('events'));
     }
 
-    public function index()
+    public function index(Request $request)
     {
-        $events = SwimEvent::withCount('registrations')->orderBy('event_date')->orderBy('start_time')->get();
+        $request->validate([
+            'search' => 'nullable|string|max:120',
+            'sort' => 'nullable|in:soonest,latest,title'
+        ]);
+
+        $query = SwimEvent::withCount('registrations');
+        if ($request->filled('search')) {
+            $search = '%' . $request->search . '%';
+            $query->where('title', 'like', $search)->orWhere('location', 'like', $search);
+        }
+        if ($request->sort == 'title') {
+            $query->orderBy('title');
+        }
+        $order = $request->sort == 'latest' ? 'desc' : 'asc';
+        $events = $query->orderBy('event_date', $order)->orderBy('start_time', $order)->get();
+
         return view('events.index', compact('events'));
     }
 

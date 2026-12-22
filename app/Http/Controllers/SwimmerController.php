@@ -8,10 +8,32 @@ use Illuminate\Validation\Rule;
 
 class SwimmerController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $swimmers = Swimmer::orderBy('last_name')->get();
-        return view('swimmers.index', compact('swimmers'));
+        $levels = Swimmer::LEVELS;
+        $request->validate([
+            'search' => 'nullable|string|max:120',
+            'level' => ['nullable', 'string', Rule::in($levels)],
+            'sort' => 'nullable|in:asc,desc'
+        ]);
+
+        $query = Swimmer::query();
+        if ($request->filled('search')) {
+            $words = explode(' ', $request->search);
+            foreach ($words as $word) {
+                $query->where(function ($names) use ($word) {
+                    $names->where('first_name', 'like', '%' . $word . '%')
+                        ->orWhere('last_name', 'like', '%' . $word . '%');
+                });
+            }
+        }
+        if ($request->filled('level')) {
+            $query->where('level', $request->level);
+        }
+
+        $order = $request->sort == 'desc' ? 'desc' : 'asc';
+        $swimmers = $query->orderBy('last_name', $order)->orderBy('first_name', $order)->get();
+        return view('swimmers.index', compact('swimmers', 'levels'));
     }
 
     public function create()
