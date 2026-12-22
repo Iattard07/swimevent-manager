@@ -12,7 +12,7 @@
             <form method="GET" action="{{ route('swimmers.index') }}" class="form-row align-items-end mb-3">
                 <div class="col-md mb-2">
                     <label for="search">Swimmer name</label>
-                    <input class="form-control" type="search" name="search" id="search" maxlength="120" value="{{ request('search') }}" placeholder="First or last name">
+                    <input class="form-control" type="search" name="search" id="search" maxlength="121" value="{{ request('search') }}" placeholder="First or last name">
                 </div>
                 <div class="col-md-3 mb-2">
                     <label for="level">Swimming level</label>
