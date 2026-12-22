@@ -10,10 +10,21 @@ use Illuminate\Validation\Rule;
 
 class RegistrationController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $registrations = Registration::with(['swimmer', 'swimEvent'])->orderByDesc('id')->get();
-        return view('registrations.index', compact('registrations'));
+        $request->validate([
+            'event' => 'bail|nullable|integer|exists:swim_events,id',
+            'sort' => 'nullable|in:newest,oldest'
+        ]);
+
+        $events = SwimEvent::orderBy('event_date')->get();
+        $query = Registration::with(['swimmer', 'swimEvent']);
+        if ($request->filled('event')) {
+            $query->where('swim_event_id', $request->event);
+        }
+        $order = $request->sort == 'oldest' ? 'asc' : 'desc';
+        $registrations = $query->orderBy('id', $order)->get();
+        return view('registrations.index', compact('registrations', 'events'));
     }
 
     public function create(Request $request)

@@ -9,6 +9,28 @@
             <a class="btn btn-light" href="{{ route('registrations.create') }}">+ Add registration</a>
         </div>
         <div class="card-body">
+            <form method="GET" action="{{ route('registrations.index') }}" class="form-row align-items-end mb-3">
+                <div class="col-md mb-2">
+                    <label for="event">Event</label>
+                    <select class="form-control" name="event" id="event">
+                        <option value="">All events</option>
+                        @foreach($events as $event)
+                            <option value="{{ $event->id }}" @selected(request('event') == $event->id)>
+                                {{ $event->title }} · {{ $event->event_date->format('j M Y') }} (#{{ $event->id }})
+                            </option>
+                        @endforeach
+                    </select>
+                </div>
+                <div class="col-md-3 mb-2">
+                    <label for="sort">Sort by</label>
+                    <select class="form-control" name="sort" id="sort">
+                        <option value="newest" @selected(request('sort') == 'newest')>Newest entry first</option>
+                        <option value="oldest" @selected(request('sort') == 'oldest')>Oldest entry first</option>
+                    </select>
+                </div>
+                @include('partials.filter-buttons', ['reset' => route('registrations.index')])
+            </form>
+
             <div class="table-responsive">
                 <table class="table table-striped table-hover" aria-label="Registrations">
                     <thead>
