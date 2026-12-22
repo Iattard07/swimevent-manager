@@ -25,6 +25,13 @@
             @foreach($events as $event)
                 <option value="{{ $event->id }}" @selected(old('swim_event_id', $registration->swim_event_id) == $event->id)>
                     {{ $event->title }} · {{ $event->event_date->format('j M Y') }} at {{ substr($event->start_time, 0, 5) }} (#{{ $event->id }})
+                    @if($registration->exists && $registration->swim_event_id == $event->id)
+                        · Current event
+                    @elseif($event->registrations_count >= $event->capacity)
+                        · Full
+                    @else
+                        · {{ $event->capacity - $event->registrations_count }} free
+                    @endif
                 </option>
             @endforeach
         </select>

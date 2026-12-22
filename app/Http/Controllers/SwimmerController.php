@@ -12,7 +12,7 @@ class SwimmerController extends Controller
     {
         $levels = Swimmer::LEVELS;
         $request->validate([
-            'search' => 'nullable|string|max:120',
+            'search' => 'nullable|string|max:121',
             'level' => ['nullable', 'string', Rule::in($levels)],
             'sort' => 'nullable|in:asc,desc'
         ]);

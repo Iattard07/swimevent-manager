@@ -3,10 +3,20 @@
 namespace App\Exceptions;
 
 use Illuminate\Foundation\Exceptions\Handler as ExceptionHandler;
+use Illuminate\Validation\ValidationException;
 use Throwable;
 
 class Handler extends ExceptionHandler
 {
+    // These forms contain single values. Never send arrays back to a text input.
+    protected function invalid($request, ValidationException $exception)
+    {
+        $input = $request->except($this->dontFlash);
+        return redirect($exception->redirectTo ?? url()->previous())
+            ->withInput(array_filter($input, 'is_scalar'))
+            ->withErrors($exception->errors());
+    }
+
     /**
      * A list of exception types with their corresponding custom log levels.
      *
