@@ -28,6 +28,7 @@
                             {{ $registration->swimEvent->title }}
                         </a>
                         · {{ $registration->swimEvent->event_date->format('j M Y') }}
+                        <a class="float-sm-right d-block" href="{{ route('registrations.show', $registration->id) }}">Show registration</a>
                     </li>
                 @empty
                     <li class="list-group-item px-0">No registrations yet.</li>

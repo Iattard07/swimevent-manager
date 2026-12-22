@@ -19,6 +19,7 @@
                 <a href="{{ route('home') }}" @if(request()->routeIs('home')) aria-current="page" @endif>Home</a>
                 <a href="{{ route('swimmers.index') }}" @if(request()->routeIs('swimmers.*')) aria-current="page" @endif>Swimmers</a>
                 <a href="{{ route('events.index') }}" @if(request()->routeIs('events.*')) aria-current="page" @endif>Events</a>
+                <a href="{{ route('registrations.index') }}" @if(request()->routeIs('registrations.*')) aria-current="page" @endif>Registrations</a>
             </div>
         </nav>
     </header>
