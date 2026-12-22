@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Models\SwimEvent;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 class SwimEventController extends Controller
 {
@@ -51,7 +53,7 @@ class SwimEventController extends Controller
     public function show($id, $slug)
     {
         $event = SwimEvent::with('registrations.swimmer')->withCount('registrations')->findOrFail($id);
-        if ($slug != $event->slug()) {
+        if ($slug !== $event->slug()) {
             return redirect()->route('events.show', [$event->id, $event->slug()]);
         }
 
@@ -72,8 +74,18 @@ class SwimEventController extends Controller
 
     public function update($id, Request $request)
     {
-        $event = SwimEvent::findOrFail($id);
-        $event->update($this->validateEvent($request));
+        $data = $this->validateEvent($request);
+        DB::transaction(function () use ($id, $data) {
+            $event = SwimEvent::lockForUpdate()->findOrFail($id);
+            $count = $event->registrations()->count();
+            if ($data['capacity'] < $count) {
+                throw ValidationException::withMessages([
+                    'capacity' => 'Capacity must be at least ' . $count . ' to fit the registered swimmers.'
+                ]);
+            }
+            $event->update($data);
+        });
+
         return redirect()->route('events.index')->with('message', 'Event updated successfully.');
     }
 

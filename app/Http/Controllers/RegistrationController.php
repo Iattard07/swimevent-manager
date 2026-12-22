@@ -6,7 +6,8 @@ use App\Models\Registration;
 use App\Models\SwimEvent;
 use App\Models\Swimmer;
 use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 class RegistrationController extends Controller
 {
@@ -32,7 +33,7 @@ class RegistrationController extends Controller
         $registration = new Registration();
         $registration->swim_event_id = $request->integer('event');
         $swimmers = Swimmer::orderBy('last_name')->orderBy('first_name')->get();
-        $events = SwimEvent::orderBy('event_date')->orderBy('start_time')->get();
+        $events = SwimEvent::withCount('registrations')->orderBy('event_date')->orderBy('start_time')->get();
         return view('registrations.create', compact('registration', 'swimmers', 'events'));
     }
 
@@ -44,7 +45,7 @@ class RegistrationController extends Controller
 
     public function store(Request $request)
     {
-        Registration::create($this->validateRegistration($request));
+        $this->saveRegistration($request);
         return redirect()->route('registrations.index')->with('message', 'Registration added successfully.');
     }
 
@@ -52,14 +53,13 @@ class RegistrationController extends Controller
     {
         $registration = Registration::findOrFail($id);
         $swimmers = Swimmer::orderBy('last_name')->orderBy('first_name')->get();
-        $events = SwimEvent::orderBy('event_date')->orderBy('start_time')->get();
+        $events = SwimEvent::withCount('registrations')->orderBy('event_date')->orderBy('start_time')->get();
         return view('registrations.edit', compact('registration', 'swimmers', 'events'));
     }
 
     public function update($id, Request $request)
     {
-        $registration = Registration::findOrFail($id);
-        $registration->update($this->validateRegistration($request, $registration));
+        $this->saveRegistration($request, $id);
         return redirect()->route('registrations.index')->with('message', 'Registration updated successfully.');
     }
 
@@ -70,21 +70,40 @@ class RegistrationController extends Controller
         return redirect()->route('registrations.index')->with('message', 'Registration cancelled successfully.');
     }
 
-    private function validateRegistration(Request $request, $registration = null)
+    private function saveRegistration(Request $request, $id = null)
     {
-        $unique = Rule::unique('registrations', 'swimmer_id')
-            ->where('swim_event_id', $request->integer('swim_event_id'));
-
-        if ($registration) {
-            $unique->ignore($registration);
-        }
-
-        return $request->validate([
-            'swimmer_id' => ['bail', 'required', 'integer', 'exists:swimmers,id', $unique],
+        $data = $request->validate([
+            'swimmer_id' => 'bail|required|integer|exists:swimmers,id',
             'swim_event_id' => 'bail|required|integer|exists:swim_events,id',
             'notes' => 'nullable|string|max:255'
-        ], [
-            'swimmer_id.unique' => 'This swimmer is already registered for this event.'
         ]);
+
+        DB::transaction(function () use ($data, $id) {
+            // Only one request at a time should decide who gets the last place.
+            $event = SwimEvent::lockForUpdate()->findOrFail($data['swim_event_id']);
+            $entries = $event->registrations();
+            $registration = new Registration();
+
+            if ($id !== null) {
+                $registration = Registration::lockForUpdate()->findOrFail($id);
+                // An edit does not need an extra place.
+                $entries->where('id', '!=', $id);
+            }
+
+            $swimmerIds = $entries->pluck('swimmer_id');
+            if ($swimmerIds->contains($data['swimmer_id'])) {
+                throw ValidationException::withMessages([
+                    'swimmer_id' => 'This swimmer is already registered for this event.'
+                ]);
+            }
+            if ($swimmerIds->count() >= $event->capacity) {
+                throw ValidationException::withMessages([
+                    'swim_event_id' => 'This event is full. Choose another event.'
+                ]);
+            }
+
+            $registration->fill($data);
+            $registration->save();
+        }, 3);
     }
 }
