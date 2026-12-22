@@ -24,7 +24,10 @@
             <ul class="list-group list-group-flush">
                 @forelse($swimmer->registrations as $registration)
                     <li class="list-group-item px-0">
-                        {{ $registration->swimEvent->title }} · {{ $registration->swimEvent->event_date->format('j M Y') }}
+                        <a href="{{ route('events.show', [$registration->swim_event_id, $registration->swimEvent->slug()]) }}">
+                            {{ $registration->swimEvent->title }}
+                        </a>
+                        · {{ $registration->swimEvent->event_date->format('j M Y') }}
                     </li>
                 @empty
                     <li class="list-group-item px-0">No registrations yet.</li>
