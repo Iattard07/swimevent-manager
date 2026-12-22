@@ -18,6 +18,9 @@
             @if($event->description)
                 <p class="text-break">{{ $event->description }}</p>
             @endif
+            @if($event->registrations_count < $event->capacity)
+                <a class="btn btn-primary mb-4" href="{{ route('registrations.create', ['event' => $event->id]) }}">Register swimmer</a>
+            @endif
             <h2 class="h4">Registered swimmers</h2>
             <ul class="list-group list-group-flush">
                 @forelse($event->registrations as $registration)
@@ -26,6 +29,7 @@
                             {{ $registration->swimmer->first_name }} {{ $registration->swimmer->last_name }}
                         </a>
                         {{ $registration->notes }}
+                        <a class="float-sm-right d-block" href="{{ route('registrations.show', $registration->id) }}">Show registration</a>
                     </li>
                 @empty
                     <li class="list-group-item px-0">No registrations yet.</li>

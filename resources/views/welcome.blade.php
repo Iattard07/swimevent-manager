@@ -7,8 +7,8 @@
         <div class="intro-text">
             <h1>SwimEvent Manager</h1>
             <p>Plan swimming events, register swimmers and check how many places are left.</p>
-            <a class="btn btn-light mr-2" href="{{ route('events.create') }}">+ Add event</a>
-            <a class="btn btn-outline-light" href="{{ route('swimmers.index') }}">Swimmers</a>
+            <a class="btn btn-light mr-2" href="{{ route('registrations.create') }}">Register swimmer</a>
+            <a class="btn btn-outline-light" href="{{ route('events.create') }}">+ Add event</a>
         </div>
         <img src="{{ asset('images/pool.svg') }}" alt="">
     </section>
