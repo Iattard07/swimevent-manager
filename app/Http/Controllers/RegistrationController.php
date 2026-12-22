@@ -81,6 +81,7 @@ class RegistrationController extends Controller
         DB::transaction(function () use ($data, $id) {
             // Only one request at a time should decide who gets the last place.
             $event = SwimEvent::lockForUpdate()->findOrFail($data['swim_event_id']);
+            Swimmer::sharedLock()->findOrFail($data['swimmer_id']);
             $entries = $event->registrations();
             $registration = new Registration();
 

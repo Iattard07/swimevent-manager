@@ -13,9 +13,9 @@ class SwimEventController extends Controller
     {
         $now = now();
         $events = SwimEvent::withCount('registrations')
-            ->where('event_date', '>', $now->toDateString())
+            ->whereDate('event_date', '>', $now->toDateString())
             ->orWhere(function ($query) use ($now) {
-                $query->where('event_date', $now->toDateString())
+                $query->whereDate('event_date', $now->toDateString())
                     ->where('start_time', '>=', $now->format('H:i'));
             })
             ->orderBy('event_date')->orderBy('start_time')->take(3)->get();
