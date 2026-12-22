@@ -17,6 +17,7 @@
             </a>
             <div class="menu">
                 <a href="{{ route('home') }}" @if(request()->routeIs('home')) aria-current="page" @endif>Home</a>
+                <a href="{{ route('swimmers.index') }}" @if(request()->routeIs('swimmers.*')) aria-current="page" @endif>Swimmers</a>
             </div>
         </nav>
     </header>
