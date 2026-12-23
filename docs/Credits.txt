@@ -1,0 +1,16 @@
+SwimEvent Manager
+
+The project uses the Laravel 10 starter from the VLE and follows the ContactApp lesson structure.
+Bootstrap 4.3.1 retains its original licence notice.
+OpenAI Codex assisted with the MVC design, application code, tests and documentation.
+
+Laravel 10 references
+
+Transactions
+https://laravel.com/docs/10.x/database#database-transactions
+
+Pessimistic locking
+https://laravel.com/docs/10.x/queries#pessimistic-locking
+
+Counting related models
+https://laravel.com/docs/10.x/eloquent-relationships#counting-related-models
