@@ -1,0 +1,5 @@
+SwimEvent Manager
+
+The project uses the Laravel 10 starter from the VLE and follows the ContactApp lesson structure.
+Bootstrap 4.3.1 retains its original licence notice.
+OpenAI Codex assisted with the MVC design, application code, tests and documentation.
